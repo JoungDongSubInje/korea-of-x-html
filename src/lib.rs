@@ -1,19 +1,67 @@
-use maud::{Markup, html};
+use maud::{ html};
 use x_post::*;
 
-pub trait ToFormat{
-    fn from_v_to_html(v_markdown: Vec<MarkDown>, posts: XPostingList)
+#[derive(Debug)]
+pub struct Gui;
+impl Gui{
+    pub fn new() -> Self{
+        Self { }
+    }
+    pub fn get_data(&self) -> (usize, String) {
+        // @TODO borrowing and clone
+        (1_usize, String::from("hi"))
+    }
 }
 
-impl ToFormat for maud{
-    // vector가 들어 있는 데이터 구조를 HTML로 변환하는 메서드
-    fn from_v_to_html(posts: XPostingList) -> Vec<MarkDown> {
+#[derive(Debug, PartialEq)]
+pub struct Html{
+    gui_line_number: usize, 
+    gui_body: String,
+}
 
-        for post in posts.postings{
+impl Html{
+    pub fn new(gui_line_number: usize, gui_body: String) -> Self{
+        Self { gui_line_number, gui_body } 
+    }
+
+    pub fn to_html(gui: &Gui, urls: &Vec<Url>) -> Vec<Box<Html>> {
+        let mut v_html: Vec<Box<Html>>= Vec::new();
+        {
+            let gui_data= Gui.get_data();
+            {
+                let gui_line_number: usize= gui_data.0; 
+                let gui_body: String= gui_data.1;
+                let html= Html::new(gui_line_number, gui_body);
+                
+                v_html.push(Box::from(html));
+            }
+        }
+
+        v_html
+    }
+}
+
+
+pub trait ToFormat{
+    fn from_v_to_html(v_markdown: Vec<MarkDown>, posts: XPostingList) -> Vec<MarkDown> ;
+}
+pub struct MarkDown{
+    markup: maud::PreEscaped<String>,
+}
+impl MarkDown {
+    pub fn new(markup: maud::PreEscaped<String>) -> Self{
+        Self { markup }
+    }
+}
+
+impl ToFormat for MarkDown{
+    fn from_v_to_html(mut v_markdown: Vec<MarkDown>, posts: x_post::XPostingList) -> Vec<MarkDown> {
+        let posts=
+        for post in {
 
             // from Url struct to html markup on Html 
             let link= Url::get_url(&post.url); 
-            let markup= html!{
+            let markup: maud::PreEscaped<String>= html!{
                 a href=(link) { "x_post" }
             };
 
@@ -32,9 +80,9 @@ fn main(){
 
     // Box<Vec<XPostingList>>    
     let mut x_posts= XPostingList::new();
-    x_posts.add_x_post(x_post);
+    x_posts.add_x_post(x_post.unwrap());
 
     // tansfer html struct
     let mut v_markdown: Vec<MarkDown>= Vec::new();
-    let html_posts: Vec<MarkDown>= HtmlPost::from_v_to_html(x_posts);
+    let html_posts: Vec<MarkDown>= MarkDown::from_v_to_html(v_markdown, x_posts);
 }
